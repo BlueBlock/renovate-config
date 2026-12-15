@@ -2,7 +2,7 @@
 
 Centralized, public-safe **Mend Renovate** configuration presets for `BlueBlock` repositories across **GitHub** and **self-hosted Gitea**.
 
-Zero private repository names, internal hostnames, or tokens live in this repo — mirror this exact repository to both GitHub (`BlueBlock/renovate-config`) and your self-hosted Gitea (`BlueBlock/renovate-config`).
+Zero private repository names, internal hostnames, or tokens live in this repo — mirror this exact repository to GitHub (`BlueBlock/renovate-config`) and your self-hosted Gitea (`infrastructure/renovate-config`). All tier presets use relative `./default.json` references so they work identically under any owner or org.
 
 ## Available Presets
 
@@ -33,10 +33,14 @@ Drop a 3-line `renovate.json` into the root of a repository:
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "gitea>BlueBlock/renovate-config:maintenance"
+    "local>infrastructure/renovate-config:maintenance"
   ]
 }
 ```
+
+> **Non-admin bot permissions (Gitea):**
+> 1. Grant `renovate-bot` **Read** access on the mirrored `infrastructure/renovate-config` repository so Renovate can resolve shared presets.
+> 2. Grant `renovate-bot` **Write** collaborator access on each target Gitea repository you want Renovate to manage (in addition to committing `renovate.json`).
 
 ## Running Renovate Against Self-Hosted Gitea
 

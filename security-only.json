@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Security-only tier: suppress routine version bumps; open PRs strictly for known vulnerabilities",
   "extends": [
-    "local>BlueBlock/renovate-config:default"
+    "./default.json"
   ],
   "packageRules": [
     {

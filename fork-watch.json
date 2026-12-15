@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Fork-watch tier: Dashboard-only visibility for normal updates so forks stay conflict-free; immediate security PRs",
   "extends": [
-    "local>BlueBlock/renovate-config:default"
+    "./default.json"
   ],
   "dependencyDashboardApproval": true,
   "schedule": [

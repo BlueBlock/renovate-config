@@ -7,6 +7,7 @@ services:
     environment:
       - RENOVATE_ENDPOINT=${RENOVATE_ENDPOINT:?Set RENOVATE_ENDPOINT in .env}
       - RENOVATE_TOKEN=${RENOVATE_TOKEN:?Set RENOVATE_TOKEN in .env}
+      - RENOVATE_PRESET_OWNER=${RENOVATE_PRESET_OWNER:-infrastructure}
       - GITHUB_COM_TOKEN=${GITHUB_COM_TOKEN:-}
       - LOG_LEVEL=${LOG_LEVEL:-info}
     volumes:
