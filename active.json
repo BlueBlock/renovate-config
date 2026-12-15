@@ -1,0 +1,10 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Active tier: weekly grouped minor/patch updates, separate majors, immediate security alerts",
+  "extends": [
+    "local>BlueBlock/renovate-config:default"
+  ],
+  "schedule": [
+    "before 6am on Sunday"
+  ]
+}

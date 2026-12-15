@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Maintenance tier: monthly grouped non-major rollups, patch automerge when CI passes, immediate security PRs",
+  "extends": [
+    "local>BlueBlock/renovate-config:default"
+  ],
+  "schedule": [
+    "before 6am on the first day of the month"
+  ],
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "Roll up all non-major dependency updates into one monthly PR",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "Monthly maintenance dependencies",
+      "groupSlug": "monthly-maintenance"
+    },
+    {
+      "description": "Auto-merge patch updates only when status checks pass",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "description": "Require Dependency Dashboard approval for major upgrades",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

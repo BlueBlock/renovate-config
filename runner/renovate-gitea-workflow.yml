@@ -1,0 +1,25 @@
+# Optional Gitea Actions workflow to run Renovate directly from your self-hosted Gitea instance.
+# Place in `.gitea/workflows/renovate.yml` inside your ops/config repository and define
+# secrets: RENOVATE_ENDPOINT, RENOVATE_BOT_TOKEN, and optional GITHUB_COM_TOKEN.
+name: Run Renovate
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout renovate-config
+        uses: actions/checkout@v4
+
+      - name: Run Renovate
+        uses: docker://renovate/renovate:latest
+        env:
+          RENOVATE_CONFIG_FILE: runner/config.js
+          RENOVATE_ENDPOINT: ${{ secrets.RENOVATE_ENDPOINT }}
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_BOT_TOKEN }}
+          GITHUB_COM_TOKEN: ${{ secrets.GITHUB_COM_TOKEN }}
+          LOG_LEVEL: info
