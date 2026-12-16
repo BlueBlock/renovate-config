@@ -42,13 +42,16 @@ Drop a 3-line `renovate.json` into the root of a repository:
 > 1. Grant `renovate-bot` **Read** access on the mirrored `infrastructure/renovate-config` repository so Renovate can resolve shared presets.
 > 2. Grant `renovate-bot` **Write** collaborator access on each target Gitea repository you want Renovate to manage (in addition to committing `renovate.json`).
 
-## Running Renovate Against Self-Hosted Gitea
+## Running Self-Hosted Renovate (Gitea + GitHub)
 
-Because Gitea has no hosted Mend app, run Renovate from your homelab using either:
-1. **`runner/docker-compose.yml`** (with a local `.env` containing `RENOVATE_ENDPOINT` and `RENOVATE_TOKEN`), triggered via cron/systemd timer, or
-2. **`runner/renovate-gitea-workflow.yml`** inside a Gitea Actions runner.
+Run Renovate from your self-hosted runner for **both** internal Gitea and GitHub using the same opt-in model (`onboarding: false`, `requireConfig: "required"`):
 
-`requireConfig: "required"` is enabled in `runner/config.js` so dormant/archived Gitea repos are automatically ignored unless you explicitly drop a `renovate.json` into them.
+1. **`runner/docker-compose.yml`** (with a local `.env` containing `RENOVATE_ENDPOINT`, `RENOVATE_TOKEN`, and `GITHUB_COM_TOKEN` / `RENOVATE_GITHUB_TOKEN`), triggered via cron/systemd timer:
+   - `renovate` (`runner/config.js`) -> scans internal Gitea repos where `renovate-bot` has access and `renovate.json` exists.
+   - `renovate-github` (`runner/config-github.js`) -> scans `${RENOVATE_GITHUB_OWNER}/*` repos on GitHub (including custom forks via `forkProcessing: "enabled"`) strictly where `renovate.json` exists — zero onboarding PR spam on PR-only forks or dormant repos, and zero third-party SaaS app permissions.
+2. **`runner/renovate-gitea-workflow.yml`** (optional) inside a Gitea Actions runner.
+
+`requireConfig: "required"` is enabled in both `runner/config.js` and `runner/config-github.js` so dormant, archived, and upstream-mirror repos are automatically ignored unless you explicitly drop a `renovate.json` into them.
 
 ## Finding Missing Repos
 

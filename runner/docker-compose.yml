@@ -1,6 +1,7 @@
-# Self-hosted Renovate one-shot runner for Gitea/Forgejo.
-# Run on a cron/systemd timer (e.g. every 6 hours or daily):
+# Self-hosted Renovate one-shot runner for Gitea/Forgejo and GitHub.
+# Run on a cron/systemd timer (e.g. every 6 hours):
 #   docker compose --env-file .env run --rm renovate
+#   docker compose --env-file .env run --rm renovate-github
 services:
   renovate:
     image: renovate/renovate:latest
@@ -14,5 +15,16 @@ services:
       - ./config.js:/usr/src/app/config.js:ro
       - renovate-cache:/tmp/renovate
 
+  renovate-github:
+    image: renovate/renovate:latest
+    environment:
+      - RENOVATE_GITHUB_TOKEN=${RENOVATE_GITHUB_TOKEN:-${GITHUB_COM_TOKEN:?Set RENOVATE_GITHUB_TOKEN or GITHUB_COM_TOKEN in .env}}
+      - RENOVATE_GITHUB_OWNER=${RENOVATE_GITHUB_OWNER:-BlueBlock}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./config-github.js:/usr/src/app/config.js:ro
+      - renovate-github-cache:/tmp/renovate
+
 volumes:
   renovate-cache:
+  renovate-github-cache:
