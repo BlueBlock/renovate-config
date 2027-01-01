@@ -48,7 +48,7 @@ Run Renovate from your self-hosted runner for **both** internal Gitea and GitHub
 
 1. **`runner/docker-compose.yml`** (with a local `.env` containing `RENOVATE_ENDPOINT`, `RENOVATE_TOKEN`, and `GITHUB_COM_TOKEN` / `RENOVATE_GITHUB_TOKEN`), triggered via cron/systemd timer:
    - `renovate` (`runner/config.js`) -> scans internal Gitea repos where `renovate-bot` has access and `renovate.json` exists.
-   - `renovate-github` (`runner/config-github.js`) -> scans `${RENOVATE_GITHUB_OWNER}/*` repos on GitHub (including custom forks via `forkProcessing: "enabled"`) strictly where `renovate.json` exists — zero onboarding PR spam on PR-only forks or dormant repos, and zero third-party SaaS app permissions.
+   - `renovate-github` (`runner/config-github.js`) -> scans `${RENOVATE_GITHUB_OWNER}/*` repos on GitHub that carry the `renovate` topic (`autodiscoverTopics: ["renovate"]`, including custom forks via `forkProcessing: "enabled"`) strictly where `renovate.json` exists - zero onboarding PR spam on PR-only forks, dormant repos, or forks inheriting an upstream `renovate.json`, and zero third-party SaaS app permissions.
 2. **`runner/renovate-gitea-workflow.yml`** (optional) inside a Gitea Actions runner.
 
 `requireConfig: "required"` is enabled in both `runner/config.js` and `runner/config-github.js` so dormant, archived, and upstream-mirror repos are automatically ignored unless you explicitly drop a `renovate.json` into them.
