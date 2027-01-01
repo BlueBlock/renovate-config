@@ -8,9 +8,9 @@ Zero private repository names, internal hostnames, or tokens live in this repo â
 
 | Preset | Best For | Behavior |
 |---|---|---|
-| `active` | Actively developed repos | Weekly Sunday grouped minor/patch PRs per stack (`.NET`, `Rust`, `Node`, `Python`, `Docker`, `GH-Actions`), separate majors, `7 days` cooldown, immediate CVE PRs |
-| `maintenance` | Stable / deployed / public OSS | Monthly (1st of month) grouped non-major rollup, `patch` auto-merge when CI passes, major updates gated in Dependency Dashboard, immediate CVE PRs |
-| `fork-watch` | Custom forks (`*-custom`) | Dependency Dashboard checklist only (zero surprise merge conflicts), immediate CVE PRs |
+| `active` | Actively developed repos | Weekly Sunday grouped minor/patch PRs per stack (`.NET`, `Rust`, `Node`, `Python`, `Docker`, `GH-Actions`), SHA/digest-pinned GitHub Actions and Docker images, separate majors, strict `7 days` cooldown, immediate CVE PRs |
+| `maintenance` | Stable / deployed / public OSS | Monthly (1st of month) grouped non-major rollup, SHA/digest-pinned GitHub Actions and Docker images, `patch` auto-merge when CI passes, major updates gated in Dependency Dashboard, strict `7 days` cooldown, immediate CVE PRs |
+| `fork-watch` | Custom forks (`*-custom`) | Dependency Dashboard checklist only (zero surprise merge conflicts; no digest-pin churn on upstream workflows/Dockerfiles), strict `7 days` cooldown, immediate CVE PRs |
 | `security-only` | Minimal-touch repos | Suppresses routine updates; opens PRs strictly for CVEs/OSV advisories |
 
 ## Usage in Any Repository
@@ -52,6 +52,24 @@ Run Renovate from your self-hosted runner for **both** internal Gitea and GitHub
 2. **`runner/renovate-gitea-workflow.yml`** (optional) inside a Gitea Actions runner.
 
 `requireConfig: "required"` is enabled in both `runner/config.js` and `runner/config-github.js` so dormant, archived, and upstream-mirror repos are automatically ignored unless you explicitly drop a `renovate.json` into them.
+
+**Runner image update policy:** Both `runner/docker-compose.yml` (`${RENOVATE_IMAGE:-renovate/renovate:45}`) and `runner/renovate-gitea-workflow.yml` (`docker://renovate/renovate:45`) pin to the Renovate major tag rather than `:latest`. Routine `docker compose pull` runs pull minor, patch, and security releases automatically while preventing unannounced breaking major upgrades; review release notes before bumping the major tag (or override `RENOVATE_IMAGE` in `.env` to pin an exact version/digest).
+
+## Companion Supply-Chain Controls
+
+Renovate's `7 days` release-age cooldown (`minimumReleaseAgeBehaviour: "timestamp-required"`, `internalChecksFilter: "strict"`), OSV vulnerability alerts, and GitHub Actions/Docker digest pinning protect automated PRs, but Renovate alone does **not** guard manual installs (`bun add` / `bun update` / `npm install`) or detect upstream package ownership transfers, dropped provenance, or newly added lifecycle scripts. Pair these presets with repo-level controls where applicable:
+
+- **Local Bun cooldown (`bunfig.toml`):** Enforce a matching minimum release age for manual installs:
+  ```toml
+  [install]
+  # 3 days (259200s) or 7 days (604800s)
+  minimumReleaseAge = 604800
+  ```
+  > **Zero-day security PR caveat:** Although `default.json` sets `vulnerabilityAlerts.minimumReleaseAge: null` so CVE PRs open immediately, Renovate (`45.x`) does not yet pass `--minimum-release-age=0` to Bun when regenerating `bun.lock`. For a brand-new (`< cooldown`) security fix, check out the PR branch, run `bun install --minimum-release-age 0` (or temporarily add the single patched package to `minimumReleaseAgeExcludes` in `bunfig.toml`), inspect the lockfile diff, and commit.
+- **PR advisory & behavioral gates:**
+  - Add `actions/dependency-review-action` on pull requests for npm, yarn, pnpm, Cargo, NuGet, and Python repositories.
+  - **Bun repositories:** GitHub's native Dependency Graph and `actions/dependency-review-action` do **not** natively parse `bun.lock` (they only inspect direct dependencies in `package.json`, missing transitive updates). Run `bun audit` in CI and enable **Socket for GitHub** (which natively parses `bun.lock` and alerts on maintainer handoffs, install-script additions, and behavioral anomalies).
+- **npm OIDC Trusted Publishing:** For packages published to npm from GitHub Actions, replace long-lived `NPM_TOKEN` secrets with Trusted Publishing (`--provenance` and `permissions: id-token: write`). Requires `npm >= 11.5.1` (`Node >= 22.14.0`; Node 24+ recommended).
 
 ## Finding Missing Repos
 

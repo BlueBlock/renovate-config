@@ -1,8 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Maintenance tier: monthly grouped non-major rollups, patch automerge when CI passes, immediate security PRs",
+  "description": "Maintenance tier: monthly grouped non-major rollups, digest-pinned Actions and Docker images, patch automerge when CI passes, immediate security PRs",
   "extends": [
-    "./default.json"
+    "./default.json",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "schedule": [
     "before 6am on the first day of the month"
@@ -11,7 +13,7 @@
   "packageRules": [
     {
       "description": "Roll up all non-major dependency updates into one monthly PR",
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
       "groupName": "Monthly maintenance dependencies",
       "groupSlug": "monthly-maintenance"
     },

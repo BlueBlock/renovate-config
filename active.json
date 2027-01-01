@@ -1,8 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Active tier: weekly grouped minor/patch updates, separate majors, immediate security alerts",
+  "description": "Active tier: weekly grouped minor/patch updates, digest-pinned Actions and Docker images, separate majors, immediate security alerts",
   "extends": [
-    "./default.json"
+    "./default.json",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "schedule": [
     "before 6am on Sunday"

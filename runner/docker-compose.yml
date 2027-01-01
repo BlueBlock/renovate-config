@@ -2,9 +2,14 @@
 # Run on a cron/systemd timer (e.g. every 6 hours):
 #   docker compose --env-file .env run --rm renovate
 #   docker compose --env-file .env run --rm renovate-github
+#
+# Runner image policy: pinned to a Renovate major tag (`renovate/renovate:45`)
+# by default so routine `docker compose pull` runs pick up minor/patch/security
+# updates without surprise breaking major jumps. Override via RENOVATE_IMAGE in
+# `.env` to test a new major version or pin an immutable digest.
 services:
   renovate:
-    image: renovate/renovate:latest
+    image: ${RENOVATE_IMAGE:-renovate/renovate:45}
     environment:
       - RENOVATE_ENDPOINT=${RENOVATE_ENDPOINT:?Set RENOVATE_ENDPOINT in .env}
       - RENOVATE_TOKEN=${RENOVATE_TOKEN:?Set RENOVATE_TOKEN in .env}
@@ -16,7 +21,7 @@ services:
       - renovate-cache:/tmp/renovate
 
   renovate-github:
-    image: renovate/renovate:latest
+    image: ${RENOVATE_IMAGE:-renovate/renovate:45}
     environment:
       - RENOVATE_GITHUB_TOKEN=${RENOVATE_GITHUB_TOKEN:-${GITHUB_COM_TOKEN:?Set RENOVATE_GITHUB_TOKEN or GITHUB_COM_TOKEN in .env}}
       - RENOVATE_GITHUB_OWNER=${RENOVATE_GITHUB_OWNER:-BlueBlock}
